@@ -1,29 +1,764 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KM 42: El Imitador — Juego de Terror en Primera Persona</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KM 42: El Imitador — Prueba Cerrada Oficial | SeffApps</title>
+  <meta name="description" content="Atrapado en el Motel KM 42. Ciega al Imitador, cuida tu batería y sobrevive hasta la salida. Únete a la prueba cerrada oficial en Android." />
+  <meta property="og:title" content="KM 42: El Imitador — Prueba Cerrada en Android" />
+  <meta property="og:description" content="Únete como tester oficial del nuevo juego de terror en primera persona de SeffApps." />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+
   <style>
-    body { background: #0B090A; color: #F3E8EA; font-family: system-ui, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; text-align: center; padding: 16px; box-sizing: border-box; }
-    .card { background: #161012; border: 1px solid #991B1B; padding: 32px; border-radius: 16px; max-width: 460px; box-shadow: 0 12px 40px rgba(153, 27, 27, 0.2); }
-    h1 { color: #fff; margin: 0 0 8px 0; letter-spacing: 0.5px; }
-    p { color: #BCA3A8; margin-bottom: 24px; line-height: 1.5; }
-    .actions { display: flex; flex-direction: column; gap: 12px; }
-    a.primary { display: inline-block; background: #B91C1C; color: #fff; text-decoration: none; padding: 12px 20px; border-radius: 8px; font-weight: bold; }
-    a.primary:hover { background: #991B1B; }
-    a.secondary { color: #A1A1AA; text-decoration: none; font-size: 14px; }
-    a.secondary:hover { color: #fff; }
+    :root {
+      --bg: #070607;
+      --surface: #110d0f;
+      --surface-2: #181114;
+      --border: rgba(220, 38, 38, 0.24);
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --red: #dc2626;
+      --red-bright: #ef4444;
+      --red-glow: rgba(220, 38, 38, 0.35);
+      --text: #f5eff0;
+      --muted: #a8999d;
+      --dim: #736569;
+      --green: #22c55e;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(185, 28, 28, 0.22), transparent 55%),
+        radial-gradient(circle at 85% 30%, rgba(127, 29, 29, 0.14), transparent 45%),
+        radial-gradient(circle at 15% 80%, rgba(153, 27, 27, 0.12), transparent 50%),
+        var(--bg);
+    }
+
+    .spotlight {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(
+        520px circle at var(--mx, 50%) var(--my, 25%),
+        rgba(255, 230, 230, 0.055),
+        transparent 65%
+      );
+      transition: opacity 0.3s ease;
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: rgba(7, 6, 7, 0.78);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #991b1b, #2a0a0d);
+      border: 1px solid var(--red);
+      display: grid;
+      place-items: center;
+      font-family: 'Oswald', sans-serif;
+      font-size: 14px;
+      color: #fff;
+      box-shadow: 0 0 14px var(--red-glow);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 13px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: #fff; }
+
+    .nav-cta {
+      background: rgba(220, 38, 38, 0.15);
+      border: 1px solid var(--red);
+      color: #fecaca !important;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .nav-cta:hover {
+      background: var(--red);
+      color: #fff !important;
+    }
+
+    .hero {
+      padding: 56px 0 40px;
+      text-align: center;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(220, 38, 38, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red-bright);
+      box-shadow: 0 0 10px var(--red-bright);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    @keyframes flicker {
+      0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+        text-shadow: 0 0 18px rgba(220, 38, 38, 0.55), 0 0 42px rgba(185, 28, 28, 0.25);
+        opacity: 1;
+      }
+      20%, 24%, 55% {
+        text-shadow: none;
+        opacity: 0.82;
+      }
+    }
+
+    h1 {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(2.6rem, 7vw, 4.6rem);
+      line-height: 1.02;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    h1 .km {
+      color: var(--red-bright);
+      animation: flicker 6s infinite;
+    }
+
+    .hero-sub {
+      max-width: 620px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      font-size: clamp(1rem, 2.2vw, 1.15rem);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 32px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meta-chip {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-soft);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    .banner-wrap {
+      max-width: 820px;
+      margin: 0 auto 36px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(185, 28, 28, 0.14);
+      position: relative;
+      background: #0d090b;
+    }
+
+    .banner-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .access-card {
+      background: linear-gradient(180deg, rgba(24, 17, 20, 0.96), rgba(14, 10, 12, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 26px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      margin-bottom: 56px;
+    }
+
+    .access-header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .access-header h2 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.85rem;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .access-header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .step-box {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .step-box:hover {
+      border-color: rgba(239, 68, 68, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .step-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid var(--red);
+      color: #fecaca;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-box h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .step-box p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(220, 38, 38, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      box-shadow: 0 10px 28px rgba(239, 68, 68, 0.45);
+    }
+
+    .btn-secondary {
+      background: #231b1e;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-secondary:hover {
+      background: #2e2327;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .notice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.08); }
+
+
+    section { margin-bottom: 60px; }
+
+    .section-head {
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--red-bright);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .section-head h2 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border);
+      transform: translateY(-2px);
+    }
+
+    .icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(220, 38, 38, 0.12);
+      border: 1px solid rgba(220, 38, 38, 0.28);
+      display: grid;
+      place-items: center;
+      color: var(--red-bright);
+      margin-bottom: 14px;
+    }
+
+    .feature-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .roadmap {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .roadmap-item {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .roadmap-item:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .tag-done { background: rgba(34, 197, 94, 0.14); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .tag-now  { background: rgba(220, 38, 38, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .tag-next { background: rgba(255, 255, 255, 0.06); color: #d4d4d8; border: 1px solid rgba(255, 255, 255, 0.15); }
+
+    .roadmap-item h3 { font-size: 1rem; margin-bottom: 4px; }
+    .roadmap-item p { font-size: 0.9rem; color: var(--muted); }
+
+    .feedback-box {
+      background: linear-gradient(135deg, rgba(153, 27, 27, 0.16), rgba(17, 13, 15, 0.95));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .feedback-box h3 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.45rem;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .feedback-box p { color: var(--muted); font-size: 0.92rem; max-width: 540px; }
+    .feedback-box .btn { width: auto; padding: 12px 20px; }
+
+    footer {
+      border-top: 1px solid var(--border-soft);
+      padding: 28px 0 40px;
+      color: var(--dim);
+      font-size: 0.85rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover { color: #fff; }
+
+
+    @media (max-width: 760px) {
+      .steps-grid, .features-grid { grid-template-columns: 1fr; }
+      .roadmap-item { grid-template-columns: 1fr; gap: 8px; }
+      .nav-links .hide-sm { display: none; }
+      .access-card { padding: 24px 18px; }
+      .feedback-box .btn { width: 100%; }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>KM 42: El Imitador</h1>
-    <p>Atrapado en un motel abandonado. Ciega al Imitador, cuida tu batería y sobrevive hasta llegar a la salida.</p>
-    <div class="actions">
-      <a class="primary" href="/Km42/privacidad.html">Ver Política de Privacidad</a>
-      <a class="secondary" href="/">← Volver a SeffApps</a>
+  <div class="ambient-bg"></div>
+  <div class="spotlight" id="spotlight"></div>
+  <div class="grain"></div>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="/">
+        <span class="brand-mark">K42</span>
+        <span>SeffApps</span>
+      </a>
+      <nav class="nav-links">
+        <a class="hide-sm" href="#mecanicas">El Juego</a>
+        <a class="hide-sm" href="#roadmap">Hoja de Ruta</a>
+        <a href="/Km42/privacidad.html">Privacidad</a>
+        <a class="nav-cta" href="#acceso">Ser Tester</a>
+      </nav>
     </div>
-  </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="status-pill">
+        <span class="pulse-dot"></span>
+        Prueba Cerrada Activa • Android
+      </div>
+
+      <h1><span class="km">KM 42:</span> EL IMITADOR</h1>
+      <p class="hero-sub">
+        Atrapado en un motel abandonado al borde de la carretera. Ciega al Imitador en el momento exacto, administra tu batería y sobrevive hasta la salida.
+      </p>
+
+      <div class="meta-strip">
+        <span class="meta-chip">Versión 0.2.0 Alpha</span>
+        <span class="meta-chip">Survival Horror 1.ª Persona</span>
+        <span class="meta-chip">Gratis en Google Play</span>
+      </div>
+
+      <div class="banner-wrap" id="bannerWrap">
+        <img src="banner.jpeg" alt="Banner oficial de KM 42: El Imitador" onerror="document.getElementById('bannerWrap').style.display='none'" />
+      </div>
+    </section>
+
+    <section id="acceso" class="access-card">
+      <div class="access-header">
+        <h2>Únete a la Prueba Cerrada</h2>
+        <p>Completa estos 2 pasos rápidos para desbloquear la descarga oficial en Google Play.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-box">
+          <div>
+            <div class="step-top">
+              <span class="step-num">1</span>
+              <h3>Activa tu acceso</h3>
+            </div>
+            <p>Únete al grupo oficial de testers en Google Groups para autorizar tu cuenta automáticamente.</p>
+          </div>
+          <a class="btn btn-primary" href="https://groups.google.com/g/testkm42" target="_blank" rel="noopener noreferrer">
+            Unirme al grupo de testers →
+          </a>
+        </div>
+
+        <div class="step-box">
+          <div>
+            <div class="step-top">
+              <span class="step-num">2</span>
+              <h3>Descarga en Google Play</h3>
+            </div>
+            <p>Pulsa en <strong>"Convertirse en tester"</strong> y descarga <strong>KM 42: The Mimic</strong> directo desde la tienda.</p>
+          </div>
+          <a class="btn btn-secondary" href="https://play.google.com/apps/testing/com.seffapps.motelkm42" target="_blank" rel="noopener noreferrer">
+            Abrir en Google Play →
+          </a>
+        </div>
+      </div>
+
+      <div class="notice-bar">
+        <span>⚠️ <strong>Importante:</strong> usa el mismo correo de Gmail en ambos pasos para que Google Play habilite el botón de descarga.</span>
+        <button class="copy-btn" id="copyBtn" type="button">Copiar enlace de esta página</button>
+      </div>
+    </section>
+
+    <section id="mecanicas">
+      <div class="section-head">
+        <span class="eyebrow">Experiencia de juego</span>
+        <h2>¿Sobrevivirás a la noche?</h2>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="icon-box" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h3>Linterna Táctica</h3>
+          <p>Tu única defensa contra la oscuridad. Úsala para detectar amenazas y frenar al Imitador sin agotar la batería.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="icon-box" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <h3>Acecho Constante</h3>
+          <p>Cada pasillo y habitación del Motel KM 42 puede esconder pistas... o una presencia que imita lo que espera que veas.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="icon-box" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+          </div>
+          <h3>Diseñado para Móvil</h3>
+          <p>Controles táctiles optimizados, atmósfera inmersiva en primera persona y partidas tensas desde el primer minuto.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="roadmap">
+      <div class="section-head">
+        <span class="eyebrow">Evolución del proyecto</span>
+        <h2>Hoja de Ruta y Próximos Cambios</h2>
+      </div>
+
+      <div class="roadmap">
+        <div class="roadmap-item">
+          <span class="tag tag-done">Completado</span>
+          <div>
+            <h3>v0.2.0 — Publicación en Prueba Cerrada</h3>
+            <p>Versión jugable inicial aprobada en Google Play Console, ficha oficial y canal abierto para testers mediante Google Groups.</p>
+          </div>
+        </div>
+
+        <div class="roadmap-item">
+          <span class="tag tag-now">En curso</span>
+          <div>
+            <h3>Fase de Pruebas Comunitarias (14 días)</h3>
+            <p>Recolección de reportes de rendimiento, balance de dificultad, ajustes de controles táctiles y pruebas en distintos dispositivos Android.</p>
+          </div>
+        </div>
+
+        <div class="roadmap-item">
+          <span class="tag tag-next">Próximamente</span>
+          <div>
+            <h3>v1.0 — Lanzamiento en Producción</h3>
+            <p>Mejoras visuales y de audio basadas en el feedback de testers, integración de monetización responsable y lanzamiento público global en Google Play.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feedback-box">
+      <div>
+        <h3>¿Encontraste un bug o tienes una idea?</h3>
+        <p>Tus comentarios durante esta prueba cerrada definen directamente las mejoras de la versión final.</p>
+      </div>
+      <a class="btn btn-secondary" href="mailto:seffapps@gmail.com?subject=Feedback%20KM%2042%20(v0.2.0)">
+        Enviar reporte a SeffApps
+      </a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 SeffApps — KM 42: The Mimic</span>
+      <div class="footer-links">
+        <a href="/Km42/privacidad.html">Política de Privacidad</a>
+        <a href="/">Volver a SeffApps</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const spotlight = document.getElementById('spotlight');
+    window.addEventListener('pointermove', (e) => {
+      spotlight.style.setProperty('--mx', e.clientX + 'px');
+      spotlight.style.setProperty('--my', e.clientY + 'px');
+    });
+
+    const copyBtn = document.getElementById('copyBtn');
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        copyBtn.textContent = '¡Enlace copiado!';
+        setTimeout(() => (copyBtn.textContent = 'Copiar enlace de esta página'), 2000);
+      } catch {
+        copyBtn.textContent = 'Copia la URL de arriba';
+      }
+    });
+  </script>
 </body>
 </html>
